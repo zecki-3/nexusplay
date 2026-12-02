@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NexusPlay — Profile</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root{--neon:#00f5ff;--neon2:#ff006e;--gold:#ffd700;--dark:#050a14;--panel:rgba(5,15,30,.9);--border:rgba(0,245,255,.12);--text:#e0f7ff;--muted:rgba(224,247,255,.45);}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{min-height:100%;background:var(--dark);color:var(--text);font-family:'Rajdhani',sans-serif;}
+  .bg{position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse at 70% 30%,rgba(0,245,255,.05) 0%,transparent 55%),radial-gradient(ellipse at 20% 80%,rgba(255,0,110,.05) 0%,transparent 50%),#050a14;}
+  .grid-lines{position:fixed;inset:0;z-index:0;background-image:linear-gradient(rgba(0,245,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,245,255,.03) 1px,transparent 1px);background-size:60px 60px;}
+
+  /* Nav */
+  nav{position:sticky;top:0;z-index:100;background:rgba(5,10,20,.95);border-bottom:1px solid var(--border);backdrop-filter:blur(20px);}
+  .nav-inner{max-width:1200px;margin:0 auto;padding:0 28px;height:60px;display:flex;align-items:center;gap:32px;}
+  .nav-logo{font-family:'Orbitron',monospace;font-size:18px;font-weight:900;color:var(--neon);letter-spacing:3px;text-decoration:none;}
+  .nav-logo span{color:var(--neon2);}
+  .nav-links{display:flex;gap:4px;flex:1;}
+  .nav-link{padding:6px 14px;font-size:12px;letter-spacing:2px;color:var(--muted);text-decoration:none;border-radius:2px;transition:.2s;text-transform:uppercase;}
+  .nav-link:hover,.nav-link.active{color:var(--neon);background:rgba(0,245,255,.06);}
+  .nav-right{display:flex;align-items:center;gap:12px;margin-left:auto;}
+  .nav-avatar{width:32px;height:32px;border-radius:50%;border:1px solid var(--border);background:rgba(0,245,255,.05);display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;}
+  .btn-logout{padding:7px 18px;border:1px solid rgba(255,0,110,.3);color:var(--neon2);font-family:'Orbitron',monospace;font-size:10px;letter-spacing:2px;background:transparent;cursor:pointer;border-radius:2px;transition:.2s;text-decoration:none;}
+  .btn-logout:hover{background:rgba(255,0,110,.08);}
+
+  .page{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:36px 28px 60px;}
+
+  /* Profile hero */
+  .profile-hero{position:relative;border-radius:4px;overflow:hidden;margin-bottom:28px;border:1px solid var(--border);}
+  .hero-banner{height:180px;background:linear-gradient(135deg,#0a1628,#050a14);position:relative;overflow:hidden;}
+  .hero-banner::before{content:'';position:absolute;inset:0;background:linear-gradient(45deg,rgba(0,245,255,.08),rgba(255,0,110,.06));animation:bannerPulse 6s ease-in-out infinite;}
+  @keyframes bannerPulse{0%,100%{opacity:1}50%{opacity:.5}}
+  .hero-banner-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(0,245,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(0,245,255,.06) 1px,transparent 1px);background-size:30px 30px;}
+  .hero-banner-text{position:absolute;bottom:20px;right:24px;font-family:'Orbitron',monospace;font-size:36px;font-weight:900;color:rgba(0,245,255,.07);letter-spacing:8px;user-select:none;}
+  .edit-banner{position:absolute;top:12px;right:12px;padding:6px 14px;background:rgba(0,0,0,.5);border:1px solid var(--border);color:var(--muted);font-size:11px;letter-spacing:1px;cursor:pointer;border-radius:2px;backdrop-filter:blur(8px);transition:.2s;}
+  .edit-banner:hover{color:var(--neon);border-color:var(--border);}
+
+  .hero-bottom{padding:0 28px 24px;background:var(--panel);}
+  .hero-avatar-row{display:flex;align-items:flex-end;gap:20px;margin-top:-40px;margin-bottom:16px;}
+  .avatar-circle{width:88px;height:88px;border-radius:50%;border:3px solid var(--dark);background:linear-gradient(135deg,rgba(0,245,255,.15),rgba(255,0,110,.1));display:flex;align-items:center;justify-content:center;font-size:40px;box-shadow:0 0 25px rgba(0,245,255,.2);flex-shrink:0;}
+  .hero-info{flex:1;padding-bottom:4px;}
+  .hero-name{font-family:'Orbitron',monospace;font-size:22px;font-weight:700;letter-spacing:2px;color:var(--text);}
+  .hero-tag{font-size:14px;color:var(--neon);letter-spacing:2px;margin-top:2px;}
+  .hero-badges{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;}
+  .badge{padding:4px 10px;font-size:10px;letter-spacing:2px;border-radius:20px;font-family:'Orbitron',monospace;text-transform:uppercase;}
+  .badge-gold{background:rgba(255,215,0,.12);border:1px solid rgba(255,215,0,.3);color:var(--gold);}
+  .badge-neon{background:rgba(0,245,255,.08);border:1px solid rgba(0,245,255,.2);color:var(--neon);}
+  .badge-red{background:rgba(255,0,110,.08);border:1px solid rgba(255,0,110,.2);color:var(--neon2);}
+  .hero-btn-row{display:flex;gap:10px;margin-left:auto;}
+  .btn-edit{padding:9px 22px;border:1px solid var(--neon);color:var(--neon);font-family:'Orbitron',monospace;font-size:11px;letter-spacing:2px;background:transparent;cursor:pointer;border-radius:2px;transition:.2s;}
+  .btn-edit:hover{background:rgba(0,245,255,.08);box-shadow:0 0 15px rgba(0,245,255,.15);}
+
+  /* Stats row */
+  .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:28px;}
+  .stat-card{background:var(--panel);border:1px solid var(--border);border-radius:3px;padding:18px 20px;text-align:center;transition:.3s;cursor:default;}
+  .stat-card:hover{border-color:rgba(0,245,255,.3);transform:translateY(-2px);}
+  .stat-num{font-family:'Orbitron',monospace;font-size:28px;font-weight:700;color:var(--neon);}
+  .stat-label{font-size:11px;letter-spacing:2px;color:var(--muted);margin-top:4px;text-transform:uppercase;}
+
+  /* Grid layout */
+  .profile-grid{display:grid;grid-template-columns:1fr 340px;gap:20px;}
+  .section{background:var(--panel);border:1px solid var(--border);border-radius:3px;overflow:hidden;}
+  .section-head{padding:16px 22px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+  .section-title{font-family:'Orbitron',monospace;font-size:11px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;}
+  .section-action{font-size:12px;color:var(--neon);cursor:pointer;letter-spacing:1px;transition:.2s;}
+  .section-action:hover{text-shadow:0 0 8px var(--neon);}
+  .section-body{padding:22px;}
+
+  /* Edit form */
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .field{margin-bottom:0;}
+  .field.full{grid-column:1/-1;}
+  .field label{display:block;font-size:11px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:7px;}
+  .field input,.field select,.field textarea{width:100%;background:rgba(0,245,255,.03);border:1px solid var(--border);color:var(--text);font-family:'Rajdhani',sans-serif;font-size:15px;padding:11px 13px;border-radius:2px;outline:none;transition:.3s;letter-spacing:.5px;}
+  .field textarea{resize:vertical;min-height:80px;}
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--neon);box-shadow:0 0 15px rgba(0,245,255,.08);}
+  .field input:disabled{opacity:.5;cursor:not-allowed;}
+
+  .btn-save{padding:11px 26px;background:transparent;border:1px solid var(--neon);color:var(--neon);font-family:'Orbitron',monospace;font-size:11px;letter-spacing:3px;cursor:pointer;border-radius:2px;transition:.3s;position:relative;overflow:hidden;}
+  .btn-save::before{content:'';position:absolute;inset:0;background:var(--neon);transform:scaleX(0);transform-origin:left;transition:.3s;z-index:0;}
+  .btn-save:hover::before{transform:scaleX(1);}
+  .btn-save:hover{color:var(--dark);}
+  .btn-save span{position:relative;z-index:1;}
+
+  /* Sidebar */
+  .rank-block{text-align:center;padding:4px 0 16px;}
+  .rank-ring{width:100px;height:100px;border-radius:50%;border:3px solid var(--gold);margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-size:44px;box-shadow:0 0 25px rgba(255,215,0,.2),inset 0 0 20px rgba(255,215,0,.05);}
+  .rank-name{font-family:'Orbitron',monospace;font-size:16px;color:var(--gold);letter-spacing:3px;}
+  .rank-points{font-size:13px;color:var(--muted);margin-top:4px;}
+  .xp-bar-wrap{margin-top:12px;}
+  .xp-label{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:6px;letter-spacing:1px;}
+  .xp-bar{height:6px;background:rgba(255,255,255,.07);border-radius:3px;overflow:hidden;}
+  .xp-fill{height:100%;background:linear-gradient(90deg,var(--neon),var(--neon2));border-radius:3px;animation:xpFill 1.5s cubic-bezier(.16,1,.3,1) both;}
+  @keyframes xpFill{from{width:0}}
+
+  /* Recent games */
+  .game-item{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid rgba(0,245,255,.07);}
+  .game-item:last-child{border-bottom:none;}
+  .game-icon{width:40px;height:40px;border-radius:3px;background:rgba(0,245,255,.06);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+  .game-name{font-size:14px;font-weight:600;letter-spacing:1px;}
+  .game-meta{font-size:11px;color:var(--muted);margin-top:2px;letter-spacing:1px;}
+  .game-result{margin-left:auto;font-family:'Orbitron',monospace;font-size:11px;letter-spacing:1px;}
+  .win{color:#00ff88;}
+  .loss{color:var(--neon2);}
+
+  /* Achievement */
+  .ach-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(0,245,255,.07);}
+  .ach-item:last-child{border-bottom:none;}
+  .ach-icon{font-size:24px;flex-shrink:0;}
+  .ach-name{font-size:13px;font-weight:600;}
+  .ach-desc{font-size:11px;color:var(--muted);margin-top:2px;}
+  .ach-date{margin-left:auto;font-size:11px;color:var(--muted);}
+
+  .alert{padding:10px 14px;border-radius:2px;margin-bottom:14px;font-size:13px;letter-spacing:1px;display:none;}
+  .alert.success{background:rgba(0,245,255,.08);border:1px solid var(--border);color:var(--neon);}
+  .alert.error{background:rgba(255,0,110,.1);border:1px solid rgba(255,0,110,.3);color:var(--neon2);}
+  .alert.show{display:block;animation:fadeIn .3s ease;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+  @media(max-width:768px){.profile-grid{grid-template-columns:1fr;}.stats-row{grid-template-columns:repeat(2,1fr);}.form-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="grid-lines"></div>
+
+<nav>
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">NEXUS<span>PLAY</span></a>
+    <div class="nav-links">
+      <a href="index.html" class="nav-link">Dashboard</a>
+      <a href="profile.html" class="nav-link active">Profile</a>
+    </div>
+    <div class="nav-right">
+      <div class="nav-avatar">🎮</div>
+      <a href="#" class="btn-logout" onclick="NexusPlay.logout(); return false;">Logout</a>
+    </div>
+  </div>
+</nav>
+
+<div class="page">
+
+  <!-- Hero -->
+  <div class="profile-hero">
+    <div class="hero-banner">
+      <div class="hero-banner-grid"></div>
+      <div class="hero-banner-text">NEXUSPLAY</div>
+      <button class="edit-banner">✏ Edit Banner</button>
+    </div>
+    <div class="hero-bottom">
+      <div class="hero-avatar-row">
+        <div class="avatar-circle" id="profileAvatarDisplay">🎮</div>
+        <div class="hero-info">
+          <div class="hero-name" id="displayName">ShadowHunter99</div>
+          <div class="hero-tag" id="displayTag">@shadowhunter</div>
+          <div class="hero-badges">
+            <span class="badge badge-gold">⭐ Veteran</span>
+            <span class="badge badge-neon">🎯 Sharpshooter</span>
+            <span class="badge badge-red">🔥 On Fire</span>
+          </div>
+        </div>
+        <div class="hero-btn-row">
+          <button class="btn-edit" onclick="document.getElementById('editSection').scrollIntoView({behavior:'smooth'})">Edit Profile</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-num">1,247</div><div class="stat-label">Matches Played</div></div>
+    <div class="stat-card"><div class="stat-num">68%</div><div class="stat-label">Win Rate</div></div>
+    <div class="stat-card"><div class="stat-num">23,840</div><div class="stat-label">XP Points</div></div>
+    <div class="stat-card"><div class="stat-num">142</div><div class="stat-label">Achievements</div></div>
+  </div>
+
+  <!-- Main grid -->
+  <div class="profile-grid">
+
+    <!-- Left column -->
+    <div>
+      <!-- Edit form -->
+      <div class="section" id="editSection" style="margin-bottom:20px;">
+        <div class="section-head">
+          <div class="section-title">// Edit Profile</div>
+        </div>
+        <div class="section-body">
+          <div class="alert success" id="saveAlert">✓ Profile updated successfully!</div>
+          <div class="form-grid">
+            <div class="field">
+              <label>First Name</label>
+              <input type="text" id="fname" value="Alex">
+            </div>
+            <div class="field">
+              <label>Last Name</label>
+              <input type="text" id="lname" value="Hunter">
+            </div>
+            <div class="field">
+              <label>Gamer Tag</label>
+              <input type="text" id="gamer_tag" value="ShadowHunter99">
+            </div>
+            <div class="field">
+              <label>Email</label>
+              <input type="email" id="email" value="alex@nexusplay.gg">
+            </div>
+            <div class="field full">
+              <label>Bio</label>
+              <textarea id="bio">Elite gamer. FPS specialist. Always playing to win. If you can dream it, you can game it. 🎮</textarea>
+            </div>
+            <div class="field">
+              <label>Country</label>
+              <select id="country">
+                <option value="UG" selected>🇺🇬 Uganda</option>
+                <option value="US">🇺🇸 United States</option>
+                <option value="GB">🇬🇧 United Kingdom</option>
+                <option value="KE">🇰🇪 Kenya</option>
+                <option value="NG">🇳🇬 Nigeria</option>
+                <option value="ZA">🇿🇦 South Africa</option>
+                <option value="GH">🇬🇭 Ghana</option>
+                <option value="DE">🇩🇪 Germany</option>
+                <option value="FR">🇫🇷 France</option>
+                <option value="JP">🇯🇵 Japan</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Favorite Game Genre</label>
+              <select id="favGame">
+                <option selected>FPS / Battle Royale</option>
+                <option>RPG / Fantasy</option>
+                <option>Strategy / RTS</option>
+                <option>Fighting / Combat</option>
+                <option>Sports / Racing</option>
+              </select>
+            </div>
+            <div class="field full">
+              <label>Avatar</label>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;" id="avatarPicker">
+                <div onclick="pickAvatar(this,'🎮')" style="width:44px;height:44px;border-radius:50%;border:2px solid var(--neon);background:rgba(0,245,255,.05);display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;">🎮</div>
+                <div onclick="pickAvatar(this,'⚔️')" style="width:44px;height:44px;border-radius:50%;border:2px solid transparent;background:rgba(0,245,255,.05);display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;">⚔️</div>
+                <div onclick="pickAvatar(this,'🛸')" style="width:44px;height:44px;border-radius:50%;border:2px solid transparent;background:rgba(0,245,255,.05);display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;">🛸</div>
+                <div onclick="pickAvatar(this,'🐉')" style="width:44px;height:44px;border-radius:50%;border:2px solid transparent;background:rgba(0,245,255,.05);display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;">🐉</div>
+                <div onclick="pickAvatar(this,'🤖')" style="width:44px;height:44px;border-radius:50%;border:2px solid transparent;background:rgba(0,245,255,.05);display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;">🤖</div>
+                <div onclick="pickAvatar(this,'👾')" style="width:44px;height:44px;border-radius:50%;border:2px solid transparent;background:rgba(0,245,255,.05);display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;">👾</div>
+              </div>
+            </div>
+          </div>
+          <div style="margin-top:20px;display:flex;gap:12px;">
+            <button class="btn-save" onclick="saveProfile()"><span>Save Changes</span></button>
+            <button class="btn-save" style="border-color:var(--neon2);color:var(--neon2);" onclick="alert('Password management needs the login/backend pages, which were not included in this upload.');"><span>Change Password</span></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent games -->
+      <div class="section">
+        <div class="section-head">
+          <div class="section-title">// Recent Games</div>
+          <span class="section-action">View All →</span>
+        </div>
+        <div class="section-body" style="padding-top:8px;padding-bottom:8px;">
+          <div class="game-item"><div class="game-icon">🔫</div><div><div class="game-name">Apex Legends</div><div class="game-meta">Ranked • 32 kills • 2h 15m ago</div></div><div class="game-result win">WIN</div></div>
+          <div class="game-item"><div class="game-icon">⚔️</div><div><div class="game-name">Elden Ring</div><div class="game-meta">Co-op • Boss fight • 5h ago</div></div><div class="game-result win">WIN</div></div>
+          <div class="game-item"><div class="game-icon">🛸</div><div><div class="game-name">Halo Infinite</div><div class="game-meta">Ranked • 18 kills • 8h ago</div></div><div class="game-result loss">LOSS</div></div>
+          <div class="game-item"><div class="game-icon">🏎️</div><div><div class="game-name">Forza Horizon</div><div class="game-meta">Tournament • 1st place • 1d ago</div></div><div class="game-result win">WIN</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right sidebar -->
+    <div>
+      <!-- Rank -->
+      <div class="section" style="margin-bottom:20px;">
+        <div class="section-head"><div class="section-title">// Current Rank</div></div>
+        <div class="section-body">
+          <div class="rank-block">
+            <div class="rank-ring">🏆</div>
+            <div class="rank-name">DIAMOND</div>
+            <div class="rank-points">23,840 / 30,000 XP</div>
+          </div>
+          <div class="xp-bar-wrap">
+            <div class="xp-label"><span>Progress to Master</span><span>79%</span></div>
+            <div class="xp-bar"><div class="xp-fill" style="width:79%;"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Achievements -->
+      <div class="section">
+        <div class="section-head">
+          <div class="section-title">// Achievements</div>
+          <span class="section-action">All 142 →</span>
+        </div>
+        <div class="section-body" style="padding-top:8px;padding-bottom:8px;">
+          <div class="ach-item"><div class="ach-icon">🎯</div><div><div class="ach-name">Sharpshooter</div><div class="ach-desc">1,000 headshots total</div></div><div class="ach-date">Jan 12</div></div>
+          <div class="ach-item"><div class="ach-icon">🔥</div><div><div class="ach-name">On Fire</div><div class="ach-desc">5-match win streak</div></div><div class="ach-date">Jan 8</div></div>
+          <div class="ach-item"><div class="ach-icon">⚡</div><div><div class="ach-name">Speed Demon</div><div class="ach-desc">Sub-2min win time</div></div><div class="ach-date">Dec 29</div></div>
+          <div class="ach-item"><div class="ach-icon">🌟</div><div><div class="ach-name">Rising Star</div><div class="ach-desc">First ranked match</div></div><div class="ach-date">Nov 3</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="storage.js"></script>
+<script>
+let selectedAvatar = '🎮';
+
+const player = NexusPlay.currentUser();
+if (player) {
+  document.getElementById('fname').value = player.fname || '';
+  document.getElementById('lname').value = player.lname || '';
+  document.getElementById('gamer_tag').value = player.username || '';
+  document.getElementById('email').value = player.email || '';
+  document.getElementById('bio').value = player.bio || '';
+  document.getElementById('country').value = player.country || '';
+  document.getElementById('displayName').textContent = `${player.fname} ${player.lname}`.trim();
+  document.getElementById('displayTag').textContent = '@' + (player.username || '').toLowerCase();
+  document.getElementById('profileAvatarDisplay').textContent = player.avatar || '🎮';
+  selectedAvatar = player.avatar || '🎮';
+}
+
+function pickAvatar(el, emoji) {
+  document.querySelectorAll('#avatarPicker div').forEach(d => d.style.borderColor = 'transparent');
+  el.style.borderColor = 'var(--neon)';
+  selectedAvatar = emoji;
+}
+
+function saveProfile() {
+  const fname = document.getElementById('fname').value;
+  const tag = document.getElementById('gamer_tag').value;
+  const alert = document.getElementById('saveAlert');
+  try {
+    const saved = NexusPlay.updateProfile({
+      fname,
+      lname: document.getElementById('lname').value,
+      username: tag,
+      email: document.getElementById('email').value,
+      bio: document.getElementById('bio').value,
+      country: document.getElementById('country').value,
+      avatar: selectedAvatar
+    });
+    document.getElementById('displayName').textContent = `${saved.fname} ${saved.lname}`.trim();
+    document.getElementById('displayTag').textContent = '@' + saved.username.toLowerCase();
+    document.getElementById('profileAvatarDisplay').textContent = saved.avatar;
+    alert.textContent = '✓ Profile saved in this browser.';
+    alert.className = 'alert success show';
+  } catch (error) {
+    alert.textContent = error.message;
+    alert.className = 'alert error show';
+  }
+  setTimeout(() => alert.classList.remove('show'), 3000);
+}
+</script>
+</body>
+</html>
